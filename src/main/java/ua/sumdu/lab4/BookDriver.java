@@ -1,96 +1,169 @@
 package ua.sumdu.lab4;
 
-import java.time.Year;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Scanner;
+import java.util.function.DoubleUnaryOperator;
+import java.util.function.IntUnaryOperator;
 
+/**
+ * Console driver with a menu for creating and printing books.
+ */
 public class BookDriver {
-    private static final int BOOK_COUNT = 5;
-    private static final int PRESET_COUNT = 3;
+    private final Scanner scanner;
+    private final List<Book> books = new ArrayList<>();
 
+    /**
+     * Creates a driver.
+     *
+     * @param scanner source of user input
+     */
+    public BookDriver(Scanner scanner) {
+        this.scanner = scanner;
+    }
+
+    /**
+     * Starts the program.
+     *
+     * @param args command line arguments, not used
+     */
     public static void main(String[] args) {
-        Book[] books = new Book[BOOK_COUNT];
-        books[0] = new Book("Kobzar", "Taras Shevchenko", "Poetry", "Fisher", 1840, 114, 250.00);
-        books[1] = new Book("Clean Code", "Robert C. Martin", "Programming", "Prentice Hall", 2008, 464, 899.50);
-        books[2] = new Book("Effective Java", "Joshua Bloch", "Programming", "Addison-Wesley", 2018, 412, 1200.00);
-
-        Scanner scanner = new Scanner(System.in);
-        for (int i = PRESET_COUNT; i < BOOK_COUNT; i++) {
-            System.out.println("Enter data for book #" + (i + 1) + ":");
-            books[i] = readBook(scanner);
+        try {
+            new BookDriver(new Scanner(System.in)).run();
+        } catch (NoSuchElementException e) {
             System.out.println();
+            System.out.println("Input ended, program finished.");
         }
+    }
 
-        printBooks(books);
+    /**
+     * Shows the menu until the user chooses to exit.
+     *
+     * @throws NoSuchElementException if the input ends before exit is chosen
+     */
+    public void run() {
+        while (true) {
+            printMenu();
+            switch (readLine("Your choice: ")) {
+                case "1" -> createBook();
+                case "2" -> printBooks();
+                case "3" -> {
+                    System.out.println("Goodbye!");
+                    return;
+                }
+                default -> System.out.println("Unknown menu item, enter 1, 2 or 3.");
+            }
+        }
+    }
 
-        Book copy = new Book("Kobzar", "Taras Shevchenko", "Poetry", "Fisher", 1840, 114, 250.00);
+    /**
+     * Prints the menu items.
+     */
+    private void printMenu() {
         System.out.println();
-        System.out.println("books[0].equals(copy of books[0]): " + books[0].equals(copy));
-        System.out.println("books[0].equals(books[1]): " + books[0].equals(books[1]));
+        System.out.println("1. Create a new book");
+        System.out.println("2. Show all books");
+        System.out.println("3. Exit");
     }
 
-    private static Book readBook(Scanner scanner) {
-        String title = readText(scanner, "  Title: ");
-        String author = readText(scanner, "  Author: ");
-        String genre = readText(scanner, "  Genre: ");
-        String publisher = readText(scanner, "  Publisher: ");
-        int year = readInt(scanner, "  Year: ", 1, Year.now().getValue());
-        int pages = readInt(scanner, "  Pages: ", 1, 100_000);
-        double price = readPrice(scanner, "  Price: ");
-        return new Book(title, author, genre, publisher, year, pages, price);
-    }
-
-    private static String readLine(Scanner scanner, String prompt) {
-        System.out.print(prompt);
-        if (!scanner.hasNextLine()) {
-            System.out.println();
-            System.out.println("Input ended unexpectedly.");
-            System.exit(1);
+    /**
+     * Reads book data and adds the new book to the list.
+     */
+    private void createBook() {
+        try {
+            String title = readText("Title");
+            String author = readText("Author");
+            String genre = readText("Genre");
+            String publisher = readText("Publisher");
+            int year = readInt("Year", Book::checkYear);
+            int pages = readInt("Pages", Book::checkPages);
+            double price = readDouble("Price", Book::checkPrice);
+            books.add(new Book(title, author, genre, publisher, year, pages, price));
+            System.out.println("Book created.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Book was not created: " + e.getMessage());
         }
+    }
+
+    /**
+     * Prints all created books.
+     */
+    private void printBooks() {
+        if (books.isEmpty()) {
+            System.out.println("There are no books yet.");
+            return;
+        }
+        System.out.println("Books:");
+        for (int i = 0; i < books.size(); i++) {
+            System.out.println((i + 1) + ". " + books.get(i));
+        }
+    }
+
+    /**
+     * Reads one line of input.
+     *
+     * @param prompt text shown before the input
+     * @return entered line without leading and trailing spaces
+     * @throws NoSuchElementException if there is no more input
+     */
+    private String readLine(String prompt) {
+        System.out.print(prompt);
         return scanner.nextLine().trim();
     }
 
-    private static String readText(Scanner scanner, String prompt) {
+    /**
+     * Reads a text value, repeating the prompt until it is not empty.
+     *
+     * @param fieldName field name for the prompt and error message
+     * @return valid text
+     */
+    private String readText(String fieldName) {
         while (true) {
-            String value = readLine(scanner, prompt);
-            if (!value.isEmpty()) {
-                return value;
-            }
-            System.out.println("  Value cannot be empty, try again.");
-        }
-    }
-
-    private static int readInt(Scanner scanner, String prompt, int min, int max) {
-        while (true) {
-            String value = readLine(scanner, prompt);
             try {
-                int number = Integer.parseInt(value);
-                if (number >= min && number <= max) {
-                    return number;
-                }
-            } catch (NumberFormatException ignored) {
+                return Book.checkText(readLine("  " + fieldName + ": "), fieldName);
+            } catch (IllegalArgumentException e) {
+                System.out.println("  Error: " + e.getMessage());
             }
-            System.out.println("  Enter a whole number from " + min + " to " + max + ".");
         }
     }
 
-    private static double readPrice(Scanner scanner, String prompt) {
+    /**
+     * Reads a whole number, repeating the prompt until it is valid.
+     *
+     * @param fieldName field name for the prompt and error message
+     * @param check     validation that throws {@link IllegalArgumentException}
+     * @return valid number
+     */
+    private int readInt(String fieldName, IntUnaryOperator check) {
         while (true) {
-            String value = readLine(scanner, prompt).replace(',', '.');
             try {
-                double number = Double.parseDouble(value);
-                if (number >= 0 && Double.isFinite(number)) {
-                    return number;
-                }
-            } catch (NumberFormatException ignored) {
+                return check.applyAsInt(Integer.parseInt(readText(fieldName)));
+            } catch (NumberFormatException e) {
+                System.out.println("  Error: " + fieldName + " must be a whole number.");
+            } catch (IllegalArgumentException e) {
+                System.out.println("  Error: " + e.getMessage());
             }
-            System.out.println("  Enter a non-negative number, e.g. 199.99.");
         }
     }
 
-    private static void printBooks(Book[] books) {
-        System.out.println("Books:");
-        for (int i = 0; i < books.length; i++) {
-            System.out.println((i + 1) + ". " + books[i]);
+    /**
+     * Reads a decimal number, repeating the prompt until it is valid.
+     * Both a dot and a comma are accepted as the decimal separator.
+     *
+     * @param fieldName field name for the prompt and error message
+     * @param check     validation that throws {@link IllegalArgumentException}
+     * @return valid number
+     */
+    private double readDouble(String fieldName, DoubleUnaryOperator check) {
+        while (true) {
+            try {
+                return check.applyAsDouble(Double.parseDouble(readText(fieldName).replace(',', '.')));
+            } catch (NumberFormatException e) {
+                System.out.println("  Error: " + fieldName + " must be a number, e.g. 199.99.");
+            } catch (IllegalArgumentException e) {
+                System.out.println("  Error: " + e.getMessage());
+            }
         }
     }
 }
