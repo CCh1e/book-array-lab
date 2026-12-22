@@ -9,9 +9,9 @@ public class BookDriver {
 
     public static void main(String[] args) {
         Book[] books = new Book[BOOK_COUNT];
-        books[0] = new Book("Kobzar", "Taras Shevchenko", 1840, 114, 250.00);
-        books[1] = new Book("Clean Code", "Robert C. Martin", 2008, 464, 899.50);
-        books[2] = new Book("Effective Java", "Joshua Bloch", 2018, 412, 1200.00);
+        books[0] = new Book("Kobzar", "Taras Shevchenko", "Poetry", "Fisher", 1840, 114, 250.00);
+        books[1] = new Book("Clean Code", "Robert C. Martin", "Programming", "Prentice Hall", 2008, 464, 899.50);
+        books[2] = new Book("Effective Java", "Joshua Bloch", "Programming", "Addison-Wesley", 2018, 412, 1200.00);
 
         Scanner scanner = new Scanner(System.in);
         for (int i = PRESET_COUNT; i < BOOK_COUNT; i++) {
@@ -22,7 +22,7 @@ public class BookDriver {
 
         printBooks(books);
 
-        Book copy = new Book("Kobzar", "Taras Shevchenko", 1840, 114, 250.00);
+        Book copy = new Book("Kobzar", "Taras Shevchenko", "Poetry", "Fisher", 1840, 114, 250.00);
         System.out.println();
         System.out.println("books[0].equals(copy of books[0]): " + books[0].equals(copy));
         System.out.println("books[0].equals(books[1]): " + books[0].equals(books[1]));
@@ -31,10 +31,12 @@ public class BookDriver {
     private static Book readBook(Scanner scanner) {
         String title = readText(scanner, "  Title: ");
         String author = readText(scanner, "  Author: ");
+        String genre = readText(scanner, "  Genre: ");
+        String publisher = readText(scanner, "  Publisher: ");
         int year = readInt(scanner, "  Year: ", 1, Year.now().getValue());
         int pages = readInt(scanner, "  Pages: ", 1, 100_000);
         double price = readPrice(scanner, "  Price: ");
-        return new Book(title, author, year, pages, price);
+        return new Book(title, author, genre, publisher, year, pages, price);
     }
 
     private static String readLine(Scanner scanner, String prompt) {
