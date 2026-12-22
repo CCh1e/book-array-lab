@@ -1,5 +1,6 @@
 package ua.sumdu.lab4;
 
+import java.time.Year;
 import java.util.Objects;
 
 /**
@@ -7,6 +8,9 @@ import java.util.Objects;
  * number of pages and price.
  */
 public class Book {
+    /** Maximum allowed number of pages. */
+    static final int MAX_PAGES = 100_000;
+
     private String title;
     private String author;
     private String genre;
@@ -25,16 +29,75 @@ public class Book {
      * @param year      publication year
      * @param pages     number of pages
      * @param price     price
+     * @throws IllegalArgumentException if any argument is invalid
      */
     public Book(String title, String author, String genre, String publisher,
                 int year, int pages, double price) {
-        this.title = title;
-        this.author = author;
-        this.genre = genre;
-        this.publisher = publisher;
-        this.year = year;
-        this.pages = pages;
-        this.price = price;
+        this.title = checkText(title, "Title");
+        this.author = checkText(author, "Author");
+        this.genre = checkText(genre, "Genre");
+        this.publisher = checkText(publisher, "Publisher");
+        this.year = checkYear(year);
+        this.pages = checkPages(pages);
+        this.price = checkPrice(price);
+    }
+
+    /**
+     * Checks that a text value is not empty.
+     *
+     * @param value     value to check
+     * @param fieldName field name for the error message
+     * @return the value without leading and trailing spaces
+     * @throws IllegalArgumentException if the value is {@code null} or blank
+     */
+    static String checkText(String value, String fieldName) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(fieldName + " cannot be empty.");
+        }
+        return value.trim();
+    }
+
+    /**
+     * Checks a publication year.
+     *
+     * @param year year to check
+     * @return the same year
+     * @throws IllegalArgumentException if the year is less than 1 or in the future
+     */
+    static int checkYear(int year) {
+        int currentYear = Year.now().getValue();
+        if (year < 1 || year > currentYear) {
+            throw new IllegalArgumentException("Year must be from 1 to " + currentYear + ".");
+        }
+        return year;
+    }
+
+    /**
+     * Checks a number of pages.
+     *
+     * @param pages number of pages to check
+     * @return the same number of pages
+     * @throws IllegalArgumentException if the number is not from 1 to {@value #MAX_PAGES}
+     */
+    static int checkPages(int pages) {
+        if (pages < 1 || pages > MAX_PAGES) {
+            throw new IllegalArgumentException("Pages must be from 1 to " + MAX_PAGES + ".");
+        }
+        return pages;
+    }
+
+    /**
+     * Checks a price.
+     *
+     * @param price price to check
+     * @return the same price
+     * @throws IllegalArgumentException if the price is negative, infinite or not a number
+     */
+    static double checkPrice(double price) {
+        if (!Double.isFinite(price) || price < 0) {
+            throw new IllegalArgumentException("Price must be a non-negative number.");
+        }
+        return price;
     }
 
     /**
@@ -50,9 +113,10 @@ public class Book {
      * Changes the title.
      *
      * @param title new title
+     * @throws IllegalArgumentException if the title is empty
      */
     public void setTitle(String title) {
-        this.title = title;
+        this.title = checkText(title, "Title");
     }
 
     /**
@@ -68,9 +132,10 @@ public class Book {
      * Changes the author.
      *
      * @param author new author
+     * @throws IllegalArgumentException if the author is empty
      */
     public void setAuthor(String author) {
-        this.author = author;
+        this.author = checkText(author, "Author");
     }
 
     /**
@@ -86,9 +151,10 @@ public class Book {
      * Changes the genre.
      *
      * @param genre new genre
+     * @throws IllegalArgumentException if the genre is empty
      */
     public void setGenre(String genre) {
-        this.genre = genre;
+        this.genre = checkText(genre, "Genre");
     }
 
     /**
@@ -104,9 +170,10 @@ public class Book {
      * Changes the publisher.
      *
      * @param publisher new publishing house
+     * @throws IllegalArgumentException if the publisher is empty
      */
     public void setPublisher(String publisher) {
-        this.publisher = publisher;
+        this.publisher = checkText(publisher, "Publisher");
     }
 
     /**
@@ -122,9 +189,10 @@ public class Book {
      * Changes the publication year.
      *
      * @param year new publication year
+     * @throws IllegalArgumentException if the year is less than 1 or in the future
      */
     public void setYear(int year) {
-        this.year = year;
+        this.year = checkYear(year);
     }
 
     /**
@@ -140,9 +208,10 @@ public class Book {
      * Changes the number of pages.
      *
      * @param pages new number of pages
+     * @throws IllegalArgumentException if the number is not from 1 to {@value #MAX_PAGES}
      */
     public void setPages(int pages) {
-        this.pages = pages;
+        this.pages = checkPages(pages);
     }
 
     /**
@@ -158,9 +227,10 @@ public class Book {
      * Changes the price.
      *
      * @param price new price
+     * @throws IllegalArgumentException if the price is negative, infinite or not a number
      */
     public void setPrice(double price) {
-        this.price = price;
+        this.price = checkPrice(price);
     }
 
     /**
