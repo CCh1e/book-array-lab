@@ -16,7 +16,7 @@ public class Book {
 
     private String title;
     private String author;
-    private String genre;
+    private Genre genre;
     private String publisher;
     private int year;
     private int pages;
@@ -34,11 +34,11 @@ public class Book {
      * @param price     price
      * @throws IllegalArgumentException if any argument is invalid
      */
-    public Book(String title, String author, String genre, String publisher,
+    public Book(String title, String author, Genre genre, String publisher,
                 int year, int pages, double price) {
         this.title = checkText(title, "Title");
         this.author = checkText(author, "Author");
-        this.genre = checkText(genre, "Genre");
+        this.genre = checkGenre(genre);
         this.publisher = checkText(publisher, "Publisher");
         this.year = checkYear(year);
         this.pages = checkPages(pages);
@@ -93,6 +93,20 @@ public class Book {
             throw new IllegalArgumentException(fieldName + " cannot be empty.");
         }
         return value.trim();
+    }
+
+    /**
+     * Checks that a genre is present.
+     *
+     * @param genre genre to check
+     * @return the same genre
+     * @throws IllegalArgumentException if the genre is {@code null}
+     */
+    static Genre checkGenre(Genre genre) {
+        if (genre == null) {
+            throw new IllegalArgumentException("Genre cannot be null.");
+        }
+        return genre;
     }
 
     /**
@@ -181,7 +195,7 @@ public class Book {
      *
      * @return book genre
      */
-    public String getGenre() {
+    public Genre getGenre() {
         return genre;
     }
 
@@ -189,10 +203,10 @@ public class Book {
      * Changes the genre.
      *
      * @param genre new genre
-     * @throws IllegalArgumentException if the genre is empty
+     * @throws IllegalArgumentException if the genre is {@code null}
      */
-    public void setGenre(String genre) {
-        this.genre = checkText(genre, "Genre");
+    public void setGenre(Genre genre) {
+        this.genre = checkGenre(genre);
     }
 
     /**
@@ -303,7 +317,7 @@ public class Book {
                 && Double.compare(price, book.price) == 0
                 && Objects.equals(title, book.title)
                 && Objects.equals(author, book.author)
-                && Objects.equals(genre, book.genre)
+                && genre == book.genre
                 && Objects.equals(publisher, book.publisher);
     }
 

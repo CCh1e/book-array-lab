@@ -74,7 +74,7 @@ public class BookDriver {
         try {
             String title = readText("Title");
             String author = readText("Author");
-            String genre = readText("Genre");
+            Genre genre = readGenre();
             String publisher = readText("Publisher");
             int year = readInt("Year", Book::checkYear);
             int pages = readInt("Pages", Book::checkPages);
@@ -145,6 +145,36 @@ public class BookDriver {
                 System.out.println("  Error: " + e.getMessage());
             }
         }
+    }
+
+    /**
+     * Reads the number of a list item, repeating the prompt until it is valid.
+     *
+     * @param fieldName field name for the prompt and error message
+     * @param max       number of the last item
+     * @return number from 1 to {@code max}
+     */
+    private int readItemNumber(String fieldName, int max) {
+        return readInt(fieldName, number -> {
+            if (number < 1 || number > max) {
+                throw new IllegalArgumentException(fieldName + " must be from 1 to " + max + ".");
+            }
+            return number;
+        });
+    }
+
+    /**
+     * Shows all genres and reads the chosen one.
+     *
+     * @return chosen genre
+     */
+    private Genre readGenre() {
+        Genre[] genres = Genre.values();
+        System.out.println("  Genres:");
+        for (int i = 0; i < genres.length; i++) {
+            System.out.println("    " + (i + 1) + ". " + genres[i]);
+        }
+        return genres[readItemNumber("Genre number", genres.length) - 1];
     }
 
     /**

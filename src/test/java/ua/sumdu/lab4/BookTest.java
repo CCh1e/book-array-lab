@@ -18,7 +18,7 @@ class BookTest {
     /** Creates a valid book before each test. */
     @BeforeEach
     void setUp() {
-        book = new Book("Kobzar", "Taras Shevchenko", "Poetry", "Fisher", 1840, 114, 250.0);
+        book = new Book("Kobzar", "Taras Shevchenko", Genre.POETRY, "Fisher", 1840, 114, 250.0);
     }
 
     /** Valid constructor arguments are stored in the object. */
@@ -26,7 +26,7 @@ class BookTest {
     void shouldCreateBookWithValidData() {
         assertEquals("Kobzar", book.getTitle());
         assertEquals("Taras Shevchenko", book.getAuthor());
-        assertEquals("Poetry", book.getGenre());
+        assertEquals(Genre.POETRY, book.getGenre());
         assertEquals("Fisher", book.getPublisher());
         assertEquals(1840, book.getYear());
         assertEquals(114, book.getPages());
@@ -37,19 +37,19 @@ class BookTest {
     @Test
     void shouldThrowExceptionWhenInvalidConstructorData() {
         assertThrows(IllegalArgumentException.class,
-                () -> new Book("", "Author", "Genre", "Publisher", 2000, 100, 10.0));
+                () -> new Book("", "Author", Genre.NOVEL, "Publisher", 2000, 100, 10.0));
         assertThrows(IllegalArgumentException.class,
-                () -> new Book("Title", null, "Genre", "Publisher", 2000, 100, 10.0));
+                () -> new Book("Title", null, Genre.NOVEL, "Publisher", 2000, 100, 10.0));
         assertThrows(IllegalArgumentException.class,
-                () -> new Book("Title", "Author", "  ", "Publisher", 2000, 100, 10.0));
+                () -> new Book("Title", "Author", null, "Publisher", 2000, 100, 10.0));
         assertThrows(IllegalArgumentException.class,
-                () -> new Book("Title", "Author", "Genre", "", 2000, 100, 10.0));
+                () -> new Book("Title", "Author", Genre.NOVEL, "", 2000, 100, 10.0));
         assertThrows(IllegalArgumentException.class,
-                () -> new Book("Title", "Author", "Genre", "Publisher", 0, 100, 10.0));
+                () -> new Book("Title", "Author", Genre.NOVEL, "Publisher", 0, 100, 10.0));
         assertThrows(IllegalArgumentException.class,
-                () -> new Book("Title", "Author", "Genre", "Publisher", 2000, -5, 10.0));
+                () -> new Book("Title", "Author", Genre.NOVEL, "Publisher", 2000, -5, 10.0));
         assertThrows(IllegalArgumentException.class,
-                () -> new Book("Title", "Author", "Genre", "Publisher", 2000, 100, -1.0));
+                () -> new Book("Title", "Author", Genre.NOVEL, "Publisher", 2000, 100, -1.0));
     }
 
     /** The copy is equal to the original but does not depend on it. */
@@ -73,7 +73,7 @@ class BookTest {
     @Test
     void shouldCountCreatedBooks() {
         int before = Book.getCreatedCount();
-        new Book("Title", "Author", "Genre", "Publisher", 2000, 100, 10.0);
+        new Book("Title", "Author", Genre.NOVEL, "Publisher", 2000, 100, 10.0);
         new Book(book);
         assertEquals(before + 2, Book.getCreatedCount());
     }
@@ -83,13 +83,13 @@ class BookTest {
     void shouldNotCountInvalidBooks() {
         int before = Book.getCreatedCount();
         assertThrows(IllegalArgumentException.class,
-                () -> new Book("Title", "Author", "Genre", "Publisher", 2000, 100, -1.0));
+                () -> new Book("Title", "Author", Genre.NOVEL, "Publisher", 2000, 100, -1.0));
         assertEquals(before, Book.getCreatedCount());
     }
 
-    /** Text setters reject null, empty and blank values. */
+    /** Text setters reject empty and blank values, the genre setter rejects null. */
     @Test
-    void shouldThrowExceptionWhenEmptyTextInSetter() {
+    void shouldThrowExceptionWhenEmptyValueInSetter() {
         assertThrows(IllegalArgumentException.class, () -> book.setTitle(""));
         assertThrows(IllegalArgumentException.class, () -> book.setAuthor("   "));
         assertThrows(IllegalArgumentException.class, () -> book.setGenre(null));
