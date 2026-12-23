@@ -1,7 +1,5 @@
 package ua.sumdu.lab4;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 import java.util.function.DoubleUnaryOperator;
@@ -12,7 +10,7 @@ import java.util.function.IntUnaryOperator;
  */
 public class BookDriver {
     private final Scanner scanner;
-    private final List<Book> books = new ArrayList<>();
+    private final Library library = new Library("City library");
 
     /**
      * Creates a driver.
@@ -68,7 +66,7 @@ public class BookDriver {
     }
 
     /**
-     * Reads book data and adds the new book to the list.
+     * Reads book data and adds the new book to the library.
      */
     private void createBook() {
         try {
@@ -79,7 +77,7 @@ public class BookDriver {
             int year = readInt("Year", Book::checkYear);
             int pages = readInt("Pages", Book::checkPages);
             double price = readDouble("Price", Book::checkPrice);
-            books.add(new Book(title, author, genre, publisher, year, pages, price));
+            library.addBook(new Book(title, author, genre, publisher, year, pages, price));
             System.out.println("Book created.");
         } catch (IllegalArgumentException e) {
             System.out.println("Book was not created: " + e.getMessage());
@@ -87,17 +85,10 @@ public class BookDriver {
     }
 
     /**
-     * Prints all created books.
+     * Prints the library with all its books.
      */
     private void printBooks() {
-        if (books.isEmpty()) {
-            System.out.println("There are no books yet.");
-            return;
-        }
-        System.out.println("Books:");
-        for (int i = 0; i < books.size(); i++) {
-            System.out.println((i + 1) + ". " + books.get(i));
-        }
+        System.out.println(library);
     }
 
     /**
