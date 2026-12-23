@@ -1,12 +1,13 @@
 package ua.sumdu.lab4;
 
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 import java.util.function.DoubleUnaryOperator;
 import java.util.function.IntUnaryOperator;
 
 /**
- * Console driver with a menu for creating and printing books.
+ * Console driver with a menu for creating, copying and printing books.
  */
 public class BookDriver {
     private final Scanner scanner;
@@ -27,12 +28,24 @@ public class BookDriver {
      * @param args command line arguments, not used
      */
     public static void main(String[] args) {
+        printHeader();
         try {
             new BookDriver(new Scanner(System.in)).run();
         } catch (NoSuchElementException e) {
             System.out.println();
             System.out.println("Input ended, program finished.");
         }
+    }
+
+    /**
+     * Prints information about the program and its author.
+     */
+    private static void printHeader() {
+        System.out.println("==============================================");
+        System.out.println("Practical work 6: static, aggregation, enum");
+        System.out.println("Variant 2: Book");
+        System.out.println("Author: Yevhenii Reka, group IN-42/2");
+        System.out.println("==============================================");
     }
 
     /**
@@ -45,12 +58,14 @@ public class BookDriver {
             printMenu();
             switch (readLine("Your choice: ")) {
                 case "1" -> createBook();
-                case "2" -> printBooks();
-                case "3" -> {
+                case "2" -> copyBook();
+                case "3" -> printBooks();
+                case "4" -> System.out.println("Book objects created: " + Book.getCreatedCount());
+                case "5" -> {
                     System.out.println("Goodbye!");
                     return;
                 }
-                default -> System.out.println("Unknown menu item, enter 1, 2 or 3.");
+                default -> System.out.println("Unknown menu item, enter a number from 1 to 5.");
             }
         }
     }
@@ -61,8 +76,10 @@ public class BookDriver {
     private void printMenu() {
         System.out.println();
         System.out.println("1. Create a new book");
-        System.out.println("2. Show all books");
-        System.out.println("3. Exit");
+        System.out.println("2. Copy a book");
+        System.out.println("3. Show all books");
+        System.out.println("4. Show number of created books");
+        System.out.println("5. Exit");
     }
 
     /**
@@ -82,6 +99,23 @@ public class BookDriver {
         } catch (IllegalArgumentException e) {
             System.out.println("Book was not created: " + e.getMessage());
         }
+    }
+
+    /**
+     * Copies a chosen book with the copy constructor and adds the copy to the library.
+     */
+    private void copyBook() {
+        List<Book> books = library.getBooks();
+        if (books.isEmpty()) {
+            System.out.println("There are no books to copy.");
+            return;
+        }
+        printBooks();
+        Book original = books.get(readItemNumber("Book number", books.size()) - 1);
+        Book copy = new Book(original);
+        library.addBook(copy);
+        System.out.println("Book copied. Equal: " + copy.equals(original)
+                + ", same object: " + (copy == original) + ".");
     }
 
     /**
