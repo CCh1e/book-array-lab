@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.time.Year;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
@@ -49,6 +50,23 @@ class BookTest {
                 () -> new Book("Title", "Author", "Genre", "Publisher", 2000, -5, 10.0));
         assertThrows(IllegalArgumentException.class,
                 () -> new Book("Title", "Author", "Genre", "Publisher", 2000, 100, -1.0));
+    }
+
+    /** The copy is equal to the original but does not depend on it. */
+    @Test
+    void shouldCreateIndependentCopy() {
+        Book copy = new Book(book);
+        assertNotSame(book, copy);
+        assertEquals(book, copy);
+
+        copy.setTitle("Haidamaky");
+        assertEquals("Kobzar", book.getTitle());
+    }
+
+    /** The copy constructor rejects null. */
+    @Test
+    void shouldThrowExceptionWhenCopyingNull() {
+        assertThrows(IllegalArgumentException.class, () -> new Book(null));
     }
 
     /** Text setters reject null, empty and blank values. */

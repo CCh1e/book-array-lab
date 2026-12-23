@@ -43,6 +43,31 @@ public class Book {
     }
 
     /**
+     * Creates a copy of another book.
+     *
+     * @param other book to copy
+     * @throws IllegalArgumentException if the book is {@code null}
+     */
+    public Book(Book other) {
+        this(checkBook(other).title, other.author, other.genre, other.publisher,
+                other.year, other.pages, other.price);
+    }
+
+    /**
+     * Checks that a book is present.
+     *
+     * @param book book to check
+     * @return the same book
+     * @throws IllegalArgumentException if the book is {@code null}
+     */
+    static Book checkBook(Book book) {
+        if (book == null) {
+            throw new IllegalArgumentException("Book cannot be null.");
+        }
+        return book;
+    }
+
+    /**
      * Checks that a text value is not empty.
      *
      * @param value     value to check
