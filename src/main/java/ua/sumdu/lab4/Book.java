@@ -11,9 +11,12 @@ public class Book {
     /** Maximum allowed number of pages. */
     static final int MAX_PAGES = 100_000;
 
+    /** Number of successfully created books, including copies. */
+    private static int createdCount;
+
     private String title;
     private String author;
-    private String genre;
+    private Genre genre;
     private String publisher;
     private int year;
     private int pages;
@@ -31,15 +34,50 @@ public class Book {
      * @param price     price
      * @throws IllegalArgumentException if any argument is invalid
      */
-    public Book(String title, String author, String genre, String publisher,
+    public Book(String title, String author, Genre genre, String publisher,
                 int year, int pages, double price) {
         this.title = checkText(title, "Title");
         this.author = checkText(author, "Author");
-        this.genre = checkText(genre, "Genre");
+        this.genre = checkGenre(genre);
         this.publisher = checkText(publisher, "Publisher");
         this.year = checkYear(year);
         this.pages = checkPages(pages);
         this.price = checkPrice(price);
+        createdCount++;
+    }
+
+    /**
+     * Creates a copy of another book.
+     *
+     * @param other book to copy
+     * @throws IllegalArgumentException if the book is {@code null}
+     */
+    public Book(Book other) {
+        this(checkBook(other).title, other.author, other.genre, other.publisher,
+                other.year, other.pages, other.price);
+    }
+
+    /**
+     * Returns how many books have been created since the program started.
+     *
+     * @return number of created books, including copies
+     */
+    public static int getCreatedCount() {
+        return createdCount;
+    }
+
+    /**
+     * Checks that a book is present.
+     *
+     * @param book book to check
+     * @return the same book
+     * @throws IllegalArgumentException if the book is {@code null}
+     */
+    static Book checkBook(Book book) {
+        if (book == null) {
+            throw new IllegalArgumentException("Book cannot be null.");
+        }
+        return book;
     }
 
     /**
@@ -55,6 +93,20 @@ public class Book {
             throw new IllegalArgumentException(fieldName + " cannot be empty.");
         }
         return value.trim();
+    }
+
+    /**
+     * Checks that a genre is present.
+     *
+     * @param genre genre to check
+     * @return the same genre
+     * @throws IllegalArgumentException if the genre is {@code null}
+     */
+    static Genre checkGenre(Genre genre) {
+        if (genre == null) {
+            throw new IllegalArgumentException("Genre cannot be null.");
+        }
+        return genre;
     }
 
     /**
@@ -143,7 +195,7 @@ public class Book {
      *
      * @return book genre
      */
-    public String getGenre() {
+    public Genre getGenre() {
         return genre;
     }
 
@@ -151,10 +203,10 @@ public class Book {
      * Changes the genre.
      *
      * @param genre new genre
-     * @throws IllegalArgumentException if the genre is empty
+     * @throws IllegalArgumentException if the genre is {@code null}
      */
-    public void setGenre(String genre) {
-        this.genre = checkText(genre, "Genre");
+    public void setGenre(Genre genre) {
+        this.genre = checkGenre(genre);
     }
 
     /**
@@ -265,7 +317,7 @@ public class Book {
                 && Double.compare(price, book.price) == 0
                 && Objects.equals(title, book.title)
                 && Objects.equals(author, book.author)
-                && Objects.equals(genre, book.genre)
+                && genre == book.genre
                 && Objects.equals(publisher, book.publisher);
     }
 
