@@ -69,6 +69,24 @@ class BookTest {
         assertThrows(IllegalArgumentException.class, () -> new Book(null));
     }
 
+    /** Both constructors increase the counter by one. */
+    @Test
+    void shouldCountCreatedBooks() {
+        int before = Book.getCreatedCount();
+        new Book("Title", "Author", "Genre", "Publisher", 2000, 100, 10.0);
+        new Book(book);
+        assertEquals(before + 2, Book.getCreatedCount());
+    }
+
+    /** A failed creation does not change the counter. */
+    @Test
+    void shouldNotCountInvalidBooks() {
+        int before = Book.getCreatedCount();
+        assertThrows(IllegalArgumentException.class,
+                () -> new Book("Title", "Author", "Genre", "Publisher", 2000, 100, -1.0));
+        assertEquals(before, Book.getCreatedCount());
+    }
+
     /** Text setters reject null, empty and blank values. */
     @Test
     void shouldThrowExceptionWhenEmptyTextInSetter() {
