@@ -1,5 +1,6 @@
 package ua.sumdu.lab4;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
@@ -7,11 +8,11 @@ import java.util.function.DoubleUnaryOperator;
 import java.util.function.IntUnaryOperator;
 
 /**
- * Console driver with a menu for creating, copying and printing books.
+ * Console driver with a menu for creating and printing books.
  */
 public class BookDriver {
     private final Scanner scanner;
-    private final Library library = new Library("City library");
+    private final List<Book> books = new ArrayList<>();
 
     /**
      * Creates a driver.
@@ -58,13 +59,12 @@ public class BookDriver {
             printMenu();
             switch (readLine("Your choice: ")) {
                 case "1" -> createBook();
-                case "2" -> copyBook();
-                case "3" -> printBooks();
-                case "4" -> {
+                case "2" -> printBooks();
+                case "3" -> {
                     System.out.println("Goodbye!");
                     return;
                 }
-                default -> System.out.println("Unknown menu item, enter a number from 1 to 4.");
+                default -> System.out.println("Unknown menu item, enter a number from 1 to 3.");
             }
         }
     }
@@ -75,13 +75,12 @@ public class BookDriver {
     private void printMenu() {
         System.out.println();
         System.out.println("1. Create a new book");
-        System.out.println("2. Copy a book");
-        System.out.println("3. Show all books");
-        System.out.println("4. Exit");
+        System.out.println("2. Show all books");
+        System.out.println("3. Exit");
     }
 
     /**
-     * Reads book data and adds the new book to the library.
+     * Reads book data and adds the new book to the list.
      */
     private void createBook() {
         try {
@@ -92,7 +91,7 @@ public class BookDriver {
             int year = readInt("Year", Book::checkYear);
             int pages = readInt("Pages", Book::checkPages);
             double price = readDouble("Price", Book::checkPrice);
-            library.addBook(new Book(title, author, genre, publisher, year, pages, price));
+            books.add(new Book(title, author, genre, publisher, year, pages, price));
             System.out.println("Book created.");
         } catch (IllegalArgumentException e) {
             System.out.println("Book was not created: " + e.getMessage());
@@ -100,27 +99,19 @@ public class BookDriver {
     }
 
     /**
-     * Copies a chosen book with the copy constructor and adds the copy to the library.
-     */
-    private void copyBook() {
-        List<Book> books = library.getBooks();
-        if (books.isEmpty()) {
-            System.out.println("There are no books to copy.");
-            return;
-        }
-        printBooks();
-        Book original = books.get(readItemNumber("Book number", books.size()) - 1);
-        Book copy = new Book(original);
-        library.addBook(copy);
-        System.out.println("Book copied. Equal: " + copy.equals(original)
-                + ", same object: " + (copy == original) + ".");
-    }
-
-    /**
-     * Prints the library with all its books.
+     * Prints all books. Each book is accessed through the base type,
+     * so the version of {@code toString} depends on the actual object type.
      */
     private void printBooks() {
-        System.out.println(library);
+        if (books.isEmpty()) {
+            System.out.println("There are no books yet.");
+            return;
+        }
+        int number = 1;
+        for (Book book : books) {
+            System.out.println(number + ". " + book);
+            number++;
+        }
     }
 
     /**
