@@ -43,7 +43,7 @@ public class BookDriver {
      */
     private static void printHeader() {
         System.out.println("==============================================");
-        System.out.println("Practical work 7: inheritance, polymorphism");
+        System.out.println("Practical work 8: class hierarchy, menu");
         System.out.println("Variant 2: Book");
         System.out.println("Author: Yevhenii Reka, group IN-42/2");
         System.out.println("==============================================");
@@ -57,15 +57,14 @@ public class BookDriver {
     public void run() {
         while (true) {
             printMenu();
-            String choice = readLine("Your choice: ");
-            switch (choice) {
-                case "1", "2", "3" -> createBook(choice);
-                case "4" -> printBooks();
-                case "5" -> {
+            switch (readLine("Your choice: ")) {
+                case "1" -> createBook();
+                case "2" -> printBooks();
+                case "3" -> {
                     System.out.println("Goodbye!");
                     return;
                 }
-                default -> System.out.println("Unknown menu item, enter a number from 1 to 5.");
+                default -> System.out.println("Unknown menu item, enter a number from 1 to 3.");
             }
         }
     }
@@ -75,19 +74,49 @@ public class BookDriver {
      */
     private void printMenu() {
         System.out.println();
-        System.out.println("1. Create a book");
-        System.out.println("2. Create an e-book");
-        System.out.println("3. Create a paper book");
-        System.out.println("4. Show all books");
-        System.out.println("5. Exit");
+        System.out.println("1. Create a new book");
+        System.out.println("2. Show all books");
+        System.out.println("3. Exit");
+    }
+
+    /**
+     * Asks for a book type and creates a book of this type.
+     * The user can return to the main menu without creating a book.
+     */
+    private void createBook() {
+        while (true) {
+            printBookTypes();
+            String type = readLine("Book type: ");
+            switch (type) {
+                case "1", "2", "3" -> {
+                    addBook(type);
+                    return;
+                }
+                case "0" -> {
+                    return;
+                }
+                default -> System.out.println("Unknown book type, enter a number from 0 to 3.");
+            }
+        }
+    }
+
+    /**
+     * Prints the book types available for creation.
+     */
+    private void printBookTypes() {
+        System.out.println();
+        System.out.println("1. Book");
+        System.out.println("2. E-book");
+        System.out.println("3. Paper book");
+        System.out.println("0. Back to the main menu");
     }
 
     /**
      * Reads data of a book of the chosen type and adds the new book to the list.
      *
-     * @param choice menu item: 1 for a book, 2 for an e-book, 3 for a paper book
+     * @param type number of the book type from the type menu
      */
-    private void createBook(String choice) {
+    private void addBook(String type) {
         try {
             String title = readText("Title");
             String author = readText("Author");
@@ -96,7 +125,7 @@ public class BookDriver {
             int year = readInt("Year", Book::checkYear);
             int pages = readInt("Pages", Book::checkPages);
             double price = readDouble("Price", Book::checkPrice);
-            Book book = switch (choice) {
+            Book book = switch (type) {
                 case "2" -> new EBook(title, author, genre, publisher, year, pages, price,
                         readOption("File format", FileFormat.values()),
                         readDouble("File size, MB", EBook::checkFileSize));
