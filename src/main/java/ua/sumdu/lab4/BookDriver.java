@@ -88,14 +88,14 @@ public class BookDriver {
             printBookTypes();
             String type = readLine("Book type: ");
             switch (type) {
-                case "1", "2", "3" -> {
+                case "1", "2", "3", "4", "5" -> {
                     addBook(type);
                     return;
                 }
                 case "0" -> {
                     return;
                 }
-                default -> System.out.println("Unknown book type, enter a number from 0 to 3.");
+                default -> System.out.println("Unknown book type, enter a number from 0 to 5.");
             }
         }
     }
@@ -108,6 +108,8 @@ public class BookDriver {
         System.out.println("1. Book");
         System.out.println("2. E-book");
         System.out.println("3. Paper book");
+        System.out.println("4. Rental e-book");
+        System.out.println("5. Limited edition book");
         System.out.println("0. Back to the main menu");
     }
 
@@ -132,6 +134,18 @@ public class BookDriver {
                 case "3" -> new PaperBook(title, author, genre, publisher, year, pages, price,
                         readOption("Cover type", CoverType.values()),
                         readInt("Weight, g", PaperBook::checkWeight));
+                case "4" -> new RentalEBook(title, author, genre, publisher, year, pages, price,
+                        readOption("File format", FileFormat.values()),
+                        readDouble("File size, MB", EBook::checkFileSize),
+                        readInt("Rental days", RentalEBook::checkRentalDays));
+                case "5" -> {
+                    CoverType cover = readOption("Cover type", CoverType.values());
+                    int weight = readInt("Weight, g", PaperBook::checkWeight);
+                    int printRun = readInt("Print run", LimitedEditionBook::checkPrintRun);
+                    int copyNumber = readItemNumber("Copy number", printRun);
+                    yield new LimitedEditionBook(title, author, genre, publisher, year, pages,
+                            price, cover, weight, printRun, copyNumber);
+                }
                 default -> new Book(title, author, genre, publisher, year, pages, price);
             };
             books.add(book);
