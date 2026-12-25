@@ -42,7 +42,7 @@ public class BookDriver {
      */
     private static void printHeader() {
         System.out.println("==============================================");
-        System.out.println("Practical work 6: static, aggregation, enum");
+        System.out.println("Practical work 7: inheritance, polymorphism");
         System.out.println("Variant 2: Book");
         System.out.println("Author: Yevhenii Reka, group IN-42/2");
         System.out.println("==============================================");
@@ -60,12 +60,11 @@ public class BookDriver {
                 case "1" -> createBook();
                 case "2" -> copyBook();
                 case "3" -> printBooks();
-                case "4" -> System.out.println("Book objects created: " + Book.getCreatedCount());
-                case "5" -> {
+                case "4" -> {
                     System.out.println("Goodbye!");
                     return;
                 }
-                default -> System.out.println("Unknown menu item, enter a number from 1 to 5.");
+                default -> System.out.println("Unknown menu item, enter a number from 1 to 4.");
             }
         }
     }
@@ -78,8 +77,7 @@ public class BookDriver {
         System.out.println("1. Create a new book");
         System.out.println("2. Copy a book");
         System.out.println("3. Show all books");
-        System.out.println("4. Show number of created books");
-        System.out.println("5. Exit");
+        System.out.println("4. Exit");
     }
 
     /**
