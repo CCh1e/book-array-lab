@@ -1,5 +1,6 @@
 package ua.sumdu.lab4;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
@@ -7,11 +8,11 @@ import java.util.function.DoubleUnaryOperator;
 import java.util.function.IntUnaryOperator;
 
 /**
- * Console driver with a menu for creating, copying and printing books.
+ * Console driver with a menu for creating and printing books.
  */
 public class BookDriver {
     private final Scanner scanner;
-    private final Library library = new Library("City library");
+    private final List<Book> books = new ArrayList<>();
 
     /**
      * Creates a driver.
@@ -42,7 +43,7 @@ public class BookDriver {
      */
     private static void printHeader() {
         System.out.println("==============================================");
-        System.out.println("Practical work 6: static, aggregation, enum");
+        System.out.println("Practical work 7: inheritance, polymorphism");
         System.out.println("Variant 2: Book");
         System.out.println("Author: Yevhenii Reka, group IN-42/2");
         System.out.println("==============================================");
@@ -56,11 +57,10 @@ public class BookDriver {
     public void run() {
         while (true) {
             printMenu();
-            switch (readLine("Your choice: ")) {
-                case "1" -> createBook();
-                case "2" -> copyBook();
-                case "3" -> printBooks();
-                case "4" -> System.out.println("Book objects created: " + Book.getCreatedCount());
+            String choice = readLine("Your choice: ");
+            switch (choice) {
+                case "1", "2", "3" -> createBook(choice);
+                case "4" -> printBooks();
                 case "5" -> {
                     System.out.println("Goodbye!");
                     return;
@@ -75,26 +75,37 @@ public class BookDriver {
      */
     private void printMenu() {
         System.out.println();
-        System.out.println("1. Create a new book");
-        System.out.println("2. Copy a book");
-        System.out.println("3. Show all books");
-        System.out.println("4. Show number of created books");
+        System.out.println("1. Create a book");
+        System.out.println("2. Create an e-book");
+        System.out.println("3. Create a paper book");
+        System.out.println("4. Show all books");
         System.out.println("5. Exit");
     }
 
     /**
-     * Reads book data and adds the new book to the library.
+     * Reads data of a book of the chosen type and adds the new book to the list.
+     *
+     * @param choice menu item: 1 for a book, 2 for an e-book, 3 for a paper book
      */
-    private void createBook() {
+    private void createBook(String choice) {
         try {
             String title = readText("Title");
             String author = readText("Author");
-            Genre genre = readGenre();
+            Genre genre = readOption("Genre", Genre.values());
             String publisher = readText("Publisher");
             int year = readInt("Year", Book::checkYear);
             int pages = readInt("Pages", Book::checkPages);
             double price = readDouble("Price", Book::checkPrice);
-            library.addBook(new Book(title, author, genre, publisher, year, pages, price));
+            Book book = switch (choice) {
+                case "2" -> new EBook(title, author, genre, publisher, year, pages, price,
+                        readOption("File format", FileFormat.values()),
+                        readDouble("File size, MB", EBook::checkFileSize));
+                case "3" -> new PaperBook(title, author, genre, publisher, year, pages, price,
+                        readOption("Cover type", CoverType.values()),
+                        readInt("Weight, g", PaperBook::checkWeight));
+                default -> new Book(title, author, genre, publisher, year, pages, price);
+            };
+            books.add(book);
             System.out.println("Book created.");
         } catch (IllegalArgumentException e) {
             System.out.println("Book was not created: " + e.getMessage());
@@ -102,27 +113,19 @@ public class BookDriver {
     }
 
     /**
-     * Copies a chosen book with the copy constructor and adds the copy to the library.
-     */
-    private void copyBook() {
-        List<Book> books = library.getBooks();
-        if (books.isEmpty()) {
-            System.out.println("There are no books to copy.");
-            return;
-        }
-        printBooks();
-        Book original = books.get(readItemNumber("Book number", books.size()) - 1);
-        Book copy = new Book(original);
-        library.addBook(copy);
-        System.out.println("Book copied. Equal: " + copy.equals(original)
-                + ", same object: " + (copy == original) + ".");
-    }
-
-    /**
-     * Prints the library with all its books.
+     * Prints all books. Each book is accessed through the base type,
+     * so the version of {@code toString} depends on the actual object type.
      */
     private void printBooks() {
-        System.out.println(library);
+        if (books.isEmpty()) {
+            System.out.println("There are no books yet.");
+            return;
+        }
+        int number = 1;
+        for (Book book : books) {
+            System.out.println(number + ". " + book);
+            number++;
+        }
     }
 
     /**
@@ -189,17 +192,19 @@ public class BookDriver {
     }
 
     /**
-     * Shows all genres and reads the chosen one.
+     * Shows numbered options and reads the chosen one.
      *
-     * @return chosen genre
+     * @param fieldName field name for the prompt and error message
+     * @param options   available options
+     * @param <T>       type of the options
+     * @return chosen option
      */
-    private Genre readGenre() {
-        Genre[] genres = Genre.values();
-        System.out.println("  Genres:");
-        for (int i = 0; i < genres.length; i++) {
-            System.out.println("    " + (i + 1) + ". " + genres[i]);
+    private <T> T readOption(String fieldName, T[] options) {
+        System.out.println("  " + fieldName + ":");
+        for (int i = 0; i < options.length; i++) {
+            System.out.println("    " + (i + 1) + ". " + options[i]);
         }
-        return genres[readItemNumber("Genre number", genres.length) - 1];
+        return options[readItemNumber(fieldName + " number", options.length) - 1];
     }
 
     /**

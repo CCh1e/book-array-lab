@@ -11,9 +11,6 @@ public class Book {
     /** Maximum allowed number of pages. */
     static final int MAX_PAGES = 100_000;
 
-    /** Number of successfully created books, including copies. */
-    private static int createdCount;
-
     private String title;
     private String author;
     private Genre genre;
@@ -43,7 +40,6 @@ public class Book {
         this.year = checkYear(year);
         this.pages = checkPages(pages);
         this.price = checkPrice(price);
-        createdCount++;
     }
 
     /**
@@ -55,15 +51,6 @@ public class Book {
     public Book(Book other) {
         this(checkBook(other).title, other.author, other.genre, other.publisher,
                 other.year, other.pages, other.price);
-    }
-
-    /**
-     * Returns how many books have been created since the program started.
-     *
-     * @return number of created books, including copies
-     */
-    public static int getCreatedCount() {
-        return createdCount;
     }
 
     /**
